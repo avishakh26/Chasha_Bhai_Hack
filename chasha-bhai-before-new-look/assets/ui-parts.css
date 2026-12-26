@@ -1,0 +1,112 @@
+/* চাষা ভাই — interface parts. Loaded after chasha-ui.css and chasha-motion.css and uses only their tokens.
+   The ideas come from ui.aceternity.com; the code is our own, without React or any library.
+   Reduced motion: the global rule in chasha-ui.css stops every transition and animation here too. */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);}
+
+/* ============ NAVBAR: shrinks to a floating bar ============ */
+nav .nav-inner{width:100%;height:52px;border-radius:26px;transition:width .5s var(--ease),transform .5s var(--ease),background .3s,box-shadow .3s;}
+nav.compact,nav.compact.scrolled{background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;}
+nav.compact .nav-inner{width:min(880px,calc(100% - 24px));transform:translateY(8px);padding:0 10px 0 12px;pointer-events:auto;
+  background:var(--nav-bg-solid);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 0 0 1px var(--line),var(--sh-2);}
+.nav-links a,.nav-pill{border-radius:var(--r-pill);}
+nav.compact .theme-switch{border-radius:var(--r-pill);}
+nav.compact .theme-switch button{border-radius:50%;}
+nav.compact .menu-btn{border-radius:50%;}
+nav.compact + .mobile-menu{top:calc(var(--nav-h) + 8px);left:12px;right:12px;border:1px solid var(--line);border-radius:var(--r-lg);max-height:calc(100vh - var(--nav-h) - 24px);}
+
+/* ============ UPLOAD BOX: checked field, lifted card ============ */
+.dropzone{position:relative;isolation:isolate;overflow:hidden;}
+.dropzone::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 40px),
+    repeating-conic-gradient(var(--sunken) 0 25%,transparent 0 50%) 0 0/80px 80px;
+  -webkit-mask-image:radial-gradient(ellipse at center,#000,transparent 72%);mask-image:radial-gradient(ellipse at center,#000,transparent 72%);}
+.drop-stack{position:relative;width:88px;height:88px;margin-bottom:var(--s3);}
+.drop-ghost{position:absolute;inset:0;border:1.5px dashed var(--accent);border-radius:var(--r-lg);opacity:0;transition:opacity .25s;}
+.drop-stack .dropzone-icon{position:relative;width:100%;height:100%;box-shadow:var(--sh-2);transition:transform .45s var(--spring),box-shadow .3s;}
+:root[data-theme="dark"] .drop-stack .dropzone-icon{background:var(--surface-2);}
+.dropzone:is(.active,:focus-visible) .dropzone-icon{transform:translate(14px,-14px);box-shadow:var(--sh-3);}
+.dropzone:is(.active,:focus-visible) .drop-ghost{opacity:1;}
+@media (hover:hover){.dropzone:hover .dropzone-icon{transform:translate(14px,-14px);box-shadow:var(--sh-3);} .dropzone:hover .drop-ghost{opacity:1;}}
+.dropzone .when-drag{display:none;}
+.dropzone.active .when-drag{display:inline;} .dropzone.active .when-idle{display:none;}
+.dropzone.active > *{pointer-events:none;}   /* moving over a child is not leaving the box */
+@media (max-height:520px) and (orientation:landscape){.drop-stack{width:52px;height:52px;margin-bottom:0;}}
+
+.file-card{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3);padding:var(--s3) var(--s4);
+  border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);box-shadow:var(--sh-1);animation:rise .35s var(--ease);}
+.file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:550;}
+.file-card .pill{flex-shrink:0;}
+
+/* ============ LENS on the chosen photo ============ */
+.lens,.lens-ring{position:absolute;pointer-events:none;opacity:0;transition:opacity .2s;}
+.lens{inset:0;clip-path:circle(85px at var(--lx,50%) var(--ly,50%));}
+.lens img{transform:scale(2.2);transform-origin:var(--lx,50%) var(--ly,50%);}
+.lens-ring{left:var(--lx,50%);top:var(--ly,50%);width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 8px 30px rgba(0,0,0,.45);}
+.scanner-frame.looking:not(.scanning) :is(.lens,.lens-ring){opacity:1;}
+.scanner-frame.looking:not(.scanning){cursor:none;}
+
+/* ============ STEP LOADER ============ */
+.step-loader{list-style:none;display:grid;gap:var(--s2);}
+.step-loader li{position:relative;padding-left:28px;font-size:var(--fs-sm);line-height:20px;transition:opacity .5s,color .3s;}
+.step-loader li::before{content:'';position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;opacity:.6;}
+.step-loader li.now{color:var(--accent);font-weight:600;}
+.step-loader li.now::before{opacity:1;border-right-color:transparent;animation:spin .8s linear infinite;}
+.step-loader li.ok::before{opacity:1;border-color:var(--accent-solid);background:var(--accent-solid);}
+.step-loader li.ok::after{content:'';position:absolute;left:6.5px;top:4.5px;width:5px;height:9px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg);}
+.sat-loading{flex-direction:column;align-items:flex-start;padding:var(--s4) 0;}
+.scan-steps{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);padding:var(--s4) var(--s5);
+  border-radius:var(--r-lg);background:rgba(16,20,16,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;opacity:0;transition:opacity .3s;}
+.scanner-frame.scanning .scan-steps{opacity:1;}
+.scan-steps .step-loader li.now{color:#8be0a4;}
+.scan-steps .step-loader li.ok::before{background:#8be0a4;border-color:#8be0a4;} .scan-steps .step-loader li.ok::after{border-color:#10140f;}
+.scan-status{white-space:nowrap;}
+@media (max-width:640px){.scan-steps{padding:var(--s3) var(--s4);} .scan-steps .step-loader{gap:6px;}}
+
+/* ============ BUTTONS: spinner, then a tick ============ */
+:is(.btn-v2,.btn-scan):is(.is-busy,.is-done)::before{content:'';display:block;flex-shrink:0;animation:popIn .25s var(--spring);}
+:is(.btn-v2,.btn-scan).is-busy{pointer-events:none;}
+:is(.btn-v2,.btn-scan).is-busy::before{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;}
+:is(.btn-v2,.btn-scan).is-done::before{width:7px;height:12px;margin:-3px 4px 0 5px;border:solid currentColor;border-width:0 2.2px 2.2px 0;rotate:45deg;}
+:is(.btn-v2,.btn-scan):is(.is-busy,.is-done) > svg{display:none;}
+:is(.btn-v2,.btn-scan).is-busy:disabled{opacity:.8;}
+@keyframes popIn{from{scale:0;}}
+
+/* ============ TABS: one sliding pill ============ */
+.divisions-scroll{position:relative;}
+.tab-pill{position:absolute;left:0;top:0;border-radius:var(--r-pill);background:var(--ink);opacity:0;pointer-events:none;
+  transition:transform .5s var(--ease),width .5s var(--ease),opacity .25s;}
+.has-pill .div-cap{position:relative;flex-shrink:0;transition:color .3s,border-color .2s;}
+.has-pill.has-pill .div-cap.div-cap.active{background:none;border-color:transparent;box-shadow:none;color:var(--bg);}
+
+/* ============ CHAT BOX ============ */
+#chatForm{gap:4px;padding:5px;border:1px solid var(--line-strong);border-radius:28px;background:var(--surface);box-shadow:var(--sh-1);transition:border-color var(--t-fast),box-shadow var(--t-fast);}
+:root[data-theme="dark"] #chatForm{background:rgba(255,255,255,.035);}
+#chatForm:focus-within{border-color:var(--accent);box-shadow:var(--ring);}
+#chatForm .mic{width:44px;height:44px;border-radius:50%;}
+#chatForm .mic:not(.on){border-color:transparent;background:none;}
+#chatForm .mic:not(.on):hover{background:var(--sunken);}
+.vanish{position:relative;flex:1;min-width:0;}
+#chatForm .field-input{display:block;width:100%;min-width:0;min-height:44px;padding:0 var(--s2);border:0;background:none;box-shadow:none;font-size:16px;}  /* 16px: iOS does not zoom in */
+#chatForm .btn-v2{min-height:44px;border-radius:22px;}
+#chatSend svg{transition:transform .25s var(--ease);}
+#chatSend .shaft{stroke-dasharray:14;stroke-dashoffset:9;transition:stroke-dashoffset .3s;}
+#chatForm:has(input:not(:placeholder-shown)) #chatSend .shaft{stroke-dashoffset:0;}
+.has-ghost input::placeholder{color:transparent;}
+.ghost-line{position:absolute;inset:0;padding:0 var(--s2);line-height:44px;font-size:16px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:transform .25s,opacity .25s;}
+.ghost-line.out{transform:translateY(-14px);opacity:0;}
+.ghost-line.in{transform:translateY(8px);opacity:0;transition:none;}
+.has-ghost input:not(:placeholder-shown) ~ .ghost-line,.dissolving .ghost-line{opacity:0;transition:none;}
+.vanish-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+@media (max-width:360px){#chatSend svg{display:none;}}
+
+/* ============ CAMERA WINDOW: a lifted card on larger screens ============ */
+@media (min-width:961px) and (min-height:600px){
+  .cam-modal{background:rgba(8,11,8,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);perspective:1200px;}
+  .cam-stage{width:min(900px,88vw);height:min(680px,86vh);border-radius:20px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5);}
+  .cam-viewfinder{width:min(320px,46vh);height:min(320px,46vh);top:44%;}   /* leaves room for the hint above the shutter */
+  .cam-modal.open .cam-stage{animation:camIn .5s var(--ease);}
+}
+@keyframes camIn{from{opacity:0;transform:rotateX(28deg) translateY(40px) scale(.86);}}
+
+@media print{.scan-steps,.lens,.lens-ring,.vanish-dust{display:none;}}
